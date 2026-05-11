@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Invoice Maker - Connecting...</title>
+<style>
+body{font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0F1729;color:#fff;text-align:center;padding:20px}
+.card{background:rgba(255,255,255,.08);border-radius:20px;padding:40px 30px;max-width:340px;width:100%}
+.icon{font-size:52px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:22px}
+p{color:rgba(255,255,255,.5);font-size:14px;line-height:1.6;margin:0 0 20px}
+.btn{display:inline-block;background:linear-gradient(135deg,#C9A84C,#E8C97A);color:#0F1729;padding:14px 28px;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;border:none;font-family:inherit}
+.success{color:#34C759;font-size:18px;font-weight:700;margin-bottom:8px}
+.error{color:#FF3B30}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">📄</div>
+  <div id="content">
+    <h2>AI Invoice Maker</h2>
+    <p>Connecting to Google Drive...</p>
+  </div>
+</div>
+<script>
+// Parse token from URL hash after Google OAuth redirect
+function getParam(hash, key) {
+  const params = new URLSearchParams(hash.replace('#','?').replace('#','&'));
+  return params.get(key);
+}
+
+const hash = window.location.hash;
+const token = getParam(hash, 'access_token');
+const error = getParam(hash, 'error');
+
+if(token) {
+  // Save token to localStorage so the app can pick it up
+  try {
+    localStorage.setItem('pending_gdrive_token', JSON.stringify(token));
+  } catch(e) {}
+
+  document.getElementById('content').innerHTML = 
+    '<div class="success">✅ Connected!</div>'
+    + '<p>Google Drive connected successfully.<br/>You can close this tab and return to the app.</p>'
+    + '<button class="btn" onclick="window.close()">Return to App</button>';
+  
+  // Try to close/go back automatically
+  setTimeout(() => {
+    try { window.close(); } catch(e) {}
+    try { history.back(); } catch(e) {}
+  }, 2000);
+
+} else if(error) {
+  document.getElementById('content').innerHTML = 
+    '<div class="error">Sign-in cancelled</div>'
+    + '<p>You can close this tab and try again.</p>'
+    + '<button class="btn" onclick="window.close()">Close</button>';
+} else {
+  document.getElementById('content').innerHTML = 
+    '<h2>AI Invoice Maker</h2>'
+    + '<p>This page handles Google Drive sign-in.<br/>Please open the app and tap Sign in with Google.</p>';
+}
+</script>
+</body>
+</html>
