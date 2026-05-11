@@ -3,63 +3,79 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>AI Invoice Maker - Connecting...</title>
+<title>AI Invoice Maker - Sign In</title>
 <style>
-body{font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0F1729;color:#fff;text-align:center;padding:20px}
-.card{background:rgba(255,255,255,.08);border-radius:20px;padding:40px 30px;max-width:340px;width:100%}
-.icon{font-size:52px;margin-bottom:16px}
-h2{margin:0 0 8px;font-size:22px}
-p{color:rgba(255,255,255,.5);font-size:14px;line-height:1.6;margin:0 0 20px}
-.btn{display:inline-block;background:linear-gradient(135deg,#C9A84C,#E8C97A);color:#0F1729;padding:14px 28px;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;border:none;font-family:inherit}
-.success{color:#34C759;font-size:18px;font-weight:700;margin-bottom:8px}
-.error{color:#FF3B30}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0F1729;color:#fff;text-align:center;padding:20px}
+.card{background:rgba(255,255,255,.08);border-radius:24px;padding:40px 28px;max-width:360px;width:100%;border:1px solid rgba(255,255,255,.1)}
+.logo{font-size:56px;margin-bottom:16px}
+.title{font-size:22px;font-weight:700;margin-bottom:8px}
+.sub{color:rgba(255,255,255,.45);font-size:14px;line-height:1.6;margin-bottom:24px}
+.success{color:#34C759;font-size:20px;font-weight:700;margin-bottom:12px}
+.error-text{color:#FF3B30;font-size:16px;font-weight:600;margin-bottom:12px}
+.btn{display:block;width:100%;background:linear-gradient(135deg,#C9A84C,#E8C97A);color:#0F1729;padding:16px;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;border:none;font-family:inherit;margin-top:12px}
+.spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin:16px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="icon">📄</div>
+  <div class="logo">📄</div>
   <div id="content">
-    <h2>AI Invoice Maker</h2>
-    <p>Connecting to Google Drive...</p>
+    <div class="title">AI Invoice Maker</div>
+    <div class="sub">Processing sign-in...</div>
+    <div class="spinner"></div>
   </div>
 </div>
 <script>
-// Parse token from URL hash after Google OAuth redirect
-function getParam(hash, key) {
-  const params = new URLSearchParams(hash.replace('#','?').replace('#','&'));
-  return params.get(key);
+function getHash(key){
+  // Parse both hash and query params
+  const h=window.location.hash.replace('#','');
+  const q=window.location.search.replace('?','');
+  const all=new URLSearchParams(h+'&'+q);
+  return all.get(key);
 }
 
-const hash = window.location.hash;
-const token = getParam(hash, 'access_token');
-const error = getParam(hash, 'error');
+const token=getHash('access_token');
+const error=getHash('error');
 
-if(token) {
-  // Save token to localStorage so the app can pick it up
-  try {
-    localStorage.setItem('pending_gdrive_token', JSON.stringify(token));
-  } catch(e) {}
+function showSuccess(){
+  document.getElementById('content').innerHTML=
+    '<div class="success">✅ Google Connected!</div>'
+    +'<div class="sub">Sign-in successful.<br/>Tap the button below to return to the app.</div>'
+    +'<button class="btn" onclick="returnToApp()">↩ Return to App</button>';
+}
 
-  document.getElementById('content').innerHTML = 
-    '<div class="success">✅ Connected!</div>'
-    + '<p>Google Drive connected successfully.<br/>You can close this tab and return to the app.</p>'
-    + '<button class="btn" onclick="window.close()">Return to App</button>';
-  
-  // Try to close/go back automatically
-  setTimeout(() => {
-    try { window.close(); } catch(e) {}
-    try { history.back(); } catch(e) {}
-  }, 2000);
+function showError(msg){
+  document.getElementById('content').innerHTML=
+    '<div class="error-text">❌ '+(msg||'Sign-in failed')+'</div>'
+    +'<div class="sub">Please close this tab and try again.</div>'
+    +'<button class="btn" style="background:#FF3B30;color:#fff" onclick="window.close()">Close</button>';
+}
 
-} else if(error) {
-  document.getElementById('content').innerHTML = 
-    '<div class="error">Sign-in cancelled</div>'
-    + '<p>You can close this tab and try again.</p>'
-    + '<button class="btn" onclick="window.close()">Close</button>';
+function returnToApp(){
+  // Try multiple ways to return to app
+  // 1. Custom URL scheme (most reliable for Capacitor)
+  window.location.href='aiinvoicemaker://oauth?token='+encodeURIComponent(token);
+  // 2. Fallback after 500ms
+  setTimeout(()=>{
+    try{window.close();}catch(e){}
+    try{history.back();}catch(e){}
+  },500);
+}
+
+if(token){
+  // Store in sessionStorage as backup (same domain sharing)
+  try{sessionStorage.setItem('gdrive_token_pending',token);}catch(e){}
+  showSuccess();
+  // Auto-trigger return after 1.5s
+  setTimeout(returnToApp, 1500);
+} else if(error){
+  showError(error==='access_denied'?'Access denied':'Sign-in cancelled');
 } else {
-  document.getElementById('content').innerHTML = 
-    '<h2>AI Invoice Maker</h2>'
-    + '<p>This page handles Google Drive sign-in.<br/>Please open the app and tap Sign in with Google.</p>';
+  document.getElementById('content').innerHTML=
+    '<div class="title">AI Invoice Maker</div>'
+    +'<div class="sub">This page handles Google Drive sign-in.<br/>Please open the app and tap Sign in with Google.</div>';
 }
 </script>
 </body>
