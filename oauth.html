@@ -8,74 +8,75 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,sans-serif;min-height:100vh;background:#0F1729;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
 .card{background:rgba(255,255,255,.08);border-radius:24px;padding:40px 28px;max-width:360px;width:100%;text-align:center;border:1px solid rgba(255,255,255,.1)}
-.icon{font-size:56px;margin-bottom:16px}
+.ok{font-size:64px;margin-bottom:16px}
 .title{font-size:22px;font-weight:700;margin-bottom:8px}
-.sub{color:rgba(255,255,255,.45);font-size:14px;line-height:1.6;margin-bottom:20px}
-.btn{display:block;width:100%;background:linear-gradient(135deg,#C9A84C,#E8C97A);color:#0F1729;padding:16px;border-radius:14px;font-size:16px;font-weight:700;border:none;cursor:pointer;font-family:inherit;margin-top:8px}
-.ok{color:#34C759;font-size:48px;margin-bottom:16px}
-.spinner{border:3px solid rgba(255,255,255,.2);border-top:3px solid #fff;border-radius:50%;width:36px;height:36px;animation:spin .8s linear infinite;margin:16px auto}
+.sub{color:rgba(255,255,255,.5);font-size:14px;line-height:1.6;margin-bottom:20px}
+.btn{display:block;width:100%;background:linear-gradient(135deg,#C9A84C,#E8C97A);color:#0F1729;padding:16px;border-radius:14px;font-size:17px;font-weight:700;border:none;cursor:pointer;font-family:inherit}
+.spinner{border:3px solid rgba(255,255,255,.2);border-top:3px solid #C9A84C;border-radius:50%;width:40px;height:40px;animation:spin .8s linear infinite;margin:20px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="card" id="card">
-  <div class="icon">📄</div>
-  <div class="title">AI Invoice Maker</div>
-  <div class="sub">Processing...</div>
   <div class="spinner"></div>
+  <div class="title">Connecting...</div>
 </div>
 <script>
-// Get token from URL hash
 const hash = window.location.hash.substring(1);
 const params = new URLSearchParams(hash);
 const token = params.get('access_token');
 const error = params.get('error');
 
-function openApp(token) {
-  // Store token in multiple places for reliability
-  try { localStorage.setItem('pending_gdrive_token', JSON.stringify(token)); } catch(e){}
-  try { sessionStorage.setItem('gdrive_token', token); } catch(e){}
+function done(token) {
+  // Show success
+  document.getElementById('card').innerHTML =
+    '<div class="ok">✅</div>'
+    +'<div class="title">Connected!</div>'
+    +'<div class="sub">Google Drive connected.<br/>Returning to app...</div>'
+    +'<div class="spinner"></div>';
 
-  // Try custom URL scheme - opens app directly
+  // The trick: redirect to aiinvoicemaker:// URL scheme
+  // Android intercepts this and opens the app with token
+  // Capacitor Browser also fires browserFinished event
   const appUrl = 'aiinvoicemaker://oauth?token=' + encodeURIComponent(token);
   
-  document.getElementById('card').innerHTML = 
-    '<div class="ok">✅</div>'
-    + '<div class="title">Connected!</div>'
-    + '<div class="sub">Google Drive connected successfully.</div>'
-    + '<button class="btn" onclick="goToApp()">↩ Return to App</button>'
-    + '<div style="color:rgba(255,255,255,.3);font-size:12px;margin-top:16px">Or close this tab and reopen the app</div>';
-
-  // Auto return after 1 second
-  setTimeout(goToApp, 1000);
-}
-
-function goToApp() {
-  const token = new URLSearchParams(window.location.hash.substring(1)).get('access_token');
-  // Try URL scheme first
-  window.location.href = 'aiinvoicemaker://oauth?token=' + encodeURIComponent(token);
-  // Fallback after 500ms
   setTimeout(() => {
-    try { window.close(); } catch(e){}
-    try { history.back(); } catch(e){}
-    // Show manual instruction
-    document.querySelector('.sub').textContent = 'Please switch back to the AI Invoice Maker app.';
-  }, 500);
+    // Try URL scheme
+    window.location.href = appUrl;
+    
+    // Also try window.open
+    setTimeout(() => {
+      try { window.open(appUrl, '_self'); } catch(e) {}
+      
+      // Final fallback - show manual button
+      setTimeout(() => {
+        document.getElementById('card').innerHTML =
+          '<div class="ok">✅</div>'
+          +'<div class="title">Connected!</div>'  
+          +'<div class="sub">Please return to the<br/><strong>AI Invoice Maker</strong> app.</div>'
+          +'<button class="btn" onclick="window.close()">Close This Tab</button>';
+      }, 1500);
+    }, 500);
+  }, 800);
 }
 
-if(token) {
-  openApp(token);
-} else if(error) {
-  document.getElementById('card').innerHTML = 
+function failed(msg) {
+  document.getElementById('card').innerHTML =
     '<div style="font-size:48px;margin-bottom:16px">❌</div>'
-    + '<div class="title">Sign-in Failed</div>'
-    + '<div class="sub">' + error + '<br/>Close this tab and try again.</div>'
-    + '<button class="btn" style="background:#FF3B30;color:#fff" onclick="window.close()">Close</button>';
+    +'<div class="title">Failed</div>'
+    +'<div class="sub">' + (msg||'Try again') + '</div>'
+    +'<button class="btn" style="background:#FF3B30;color:#fff;margin-top:16px" onclick="window.close()">Close</button>';
+}
+
+if (token) {
+  done(token);
+} else if (error) {
+  failed(error === 'access_denied' ? 'Access denied' : 'Sign-in cancelled');
 } else {
-  document.getElementById('card').innerHTML = 
-    '<div class="icon">📄</div>'
-    + '<div class="title">AI Invoice Maker</div>'
-    + '<div class="sub">Open the app and tap<br/><strong>Sign in with Google</strong></div>';
+  document.getElementById('card').innerHTML =
+    '<div style="font-size:48px;margin-bottom:16px">📄</div>'
+    +'<div class="title">AI Invoice Maker</div>'
+    +'<div class="sub">Open the app and tap<br/><strong>Sign in with Google</strong></div>';
 }
 </script>
 </body>
