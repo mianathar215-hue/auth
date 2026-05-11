@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Invoice Maker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:#f5f5f7;color:#1d1d1f}
+.hero{background:linear-gradient(135deg,#0F1729,#1a2540);color:#fff;padding:80px 20px;text-align:center}
+.hero-logo{font-size:72px;margin-bottom:20px}
+.hero h1{font-size:42px;font-weight:700;margin-bottom:12px;letter-spacing:-.5px}
+.hero p{font-size:18px;opacity:.65;max-width:500px;margin:0 auto;line-height:1.6}
+.container{max-width:800px;margin:0 auto;padding:50px 20px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:50px}
+.feat{background:#fff;border-radius:16px;padding:28px;box-shadow:0 2px 8px rgba(0,0,0,.06);text-align:center}
+.feat-icon{font-size:36px;margin-bottom:12px}
+.feat h3{font-size:16px;font-weight:700;margin-bottom:8px;color:#0F1729}
+.feat p{font-size:14px;color:#6e6e73;line-height:1.5}
+.about{background:#fff;border-radius:16px;padding:36px;margin-bottom:30px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.about h2{font-size:24px;font-weight:700;margin-bottom:16px;color:#0F1729}
+.about p{font-size:15px;color:#3d3d3f;line-height:1.7;margin-bottom:12px}
+.links{background:#fff;border-radius:16px;padding:28px;margin-bottom:30px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;gap:16px;flex-wrap:wrap}
+.link-btn{display:inline-block;padding:12px 24px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600}
+.link-primary{background:linear-gradient(135deg,#C9A84C,#E8C97A);color:#0F1729}
+.link-secondary{background:rgba(0,0,0,.06);color:#1d1d1f}
+.privacy-link{color:#007AFF;text-decoration:none;font-weight:600}
+footer{background:#0F1729;color:rgba(255,255,255,.5);text-align:center;padding:30px 20px;font-size:13px;line-height:1.8}
+footer a{color:rgba(255,255,255,.7);text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-logo">📄</div>
+  <h1>AI Invoice Maker</h1>
+  <p>Professional invoice generation app for businesses. Create, manage and share invoices instantly.</p>
+</div>
+
+<div class="container">
+
+  <!-- App Purpose - fixes "does not explain purpose" -->
+  <div class="about">
+    <h2>About AI Invoice Maker</h2>
+    <p><strong>AI Invoice Maker</strong> is a professional invoicing application developed by NABA AL YAQOOT INFORMATION TECHNOLOGY L.L.C S.O.C. The app helps businesses create professional PDF invoices quickly and efficiently.</p>
+    <p>The app uses Google Drive integration (<code>drive.file</code> scope only) to allow users to back up their invoice data to their own personal Google Drive. The app can only access files it creates — never other Drive files.</p>
+    <p>Users can generate invoices with smart auto-fill, manage multiple bank accounts, track invoice history, and share invoices directly via WhatsApp or Email.</p>
+  </div>
+
+  <!-- Features -->
+  <div class="features">
+    <div class="feat">
+      <div class="feat-icon">⚡</div>
+      <h3>Smart Auto-Fill</h3>
+      <p>Generate unique IT service descriptions automatically with one tap</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">📊</div>
+      <h3>PDF Invoices</h3>
+      <p>Professional PDF invoices with your logo, signature and stamp</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">☁️</div>
+      <h3>Google Drive Backup</h3>
+      <p>Securely back up invoices to your own Google Drive account</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🏦</div>
+      <h3>Multi-Bank Support</h3>
+      <p>Manage multiple bank accounts for different invoice types</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">📱</div>
+      <h3>Mobile First</h3>
+      <p>Built for iOS and Android with a native app experience</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🔒</div>
+      <h3>Private & Secure</h3>
+      <p>All data stays on your device. We never see your invoices.</p>
+    </div>
+  </div>
+
+  <!-- Privacy Policy link - fixes "no link to privacy policy" -->
+  <div class="links">
+    <a href="privacy_policy.html" class="link-btn link-primary">🔒 Privacy Policy</a>
+    <a href="terms_of_service.html" class="link-btn link-secondary">📋 Terms of Service</a>
+    <a href="oauth.html" class="link-btn link-secondary">🔑 OAuth Redirect</a>
+  </div>
+
+  <!-- Developer info for domain ownership -->
+  <div class="about">
+    <h2>Developer</h2>
+    <p><strong>NABA AL YAQOOT INFORMATION TECHNOLOGY L.L.C S.O.C.</strong><br/>
+    Office M-02-333, Al Khabeesi, Dubai, UAE<br/>
+    Email: <a href="mailto:billing@nabaalyaqoot.com" class="privacy-link">billing@nabaalyaqoot.com</a></p>
+  </div>
+
+</div>
+
+<footer>
+  <div>© 2026 NABA AL YAQOOT INFORMATION TECHNOLOGY L.L.C S.O.C. — All rights reserved</div>
+  <div style="margin-top:8px">
+    <a href="privacy_policy.html">Privacy Policy</a> &nbsp;·&nbsp;
+    <a href="terms_of_service.html">Terms of Service</a>
+  </div>
+  <div style="margin-top:8px">AI Invoice Maker — Professional Invoicing for Business</div>
+</footer>
+
+</body>
+</html>
